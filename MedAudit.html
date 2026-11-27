@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>МедАудит — контроль качества медицинской документации</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f6;--card:#fff;--ink:#14302e;--mute:#587270;--line:#d9e5e2;--brand:#0f6b63;--brand2:#e1f1ee;--crit:#b3342b;--critbg:#fbe9e6;--maj:#a8620a;--majbg:#fcf0dc;--min:#2d6a9f;--minbg:#e5f0fa;--inf:#587270;--infbg:#eaf0ef;--ok:#1f7a4d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a19;--card:#152624;--ink:#e4f0ee;--mute:#93aeaa;--line:#25403d;--brand:#4cc2b4;--brand2:#173a36;--crit:#ff8f84;--critbg:#3a1d1a;--maj:#f0b35c;--majbg:#3a2d14;--min:#7db8ec;--minbg:#172c40;--inf:#93aeaa;--infbg:#1d312f;--ok:#5fd79b}}
+:root[data-theme="dark"]{--bg:#0e1a19;--card:#152624;--ink:#e4f0ee;--mute:#93aeaa;--line:#25403d;--brand:#4cc2b4;--brand2:#173a36;--crit:#ff8f84;--critbg:#3a1d1a;--maj:#f0b35c;--majbg:#3a2d14;--min:#7db8ec;--minbg:#172c40;--inf:#93aeaa;--infbg:#1d312f;--ok:#5fd79b}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Onest,system-ui,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}
+.logo svg{width:44px;height:22px;stroke:var(--brand);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+nav{display:flex;gap:4px;margin-left:auto}
+nav a{padding:8px 14px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:500}
+nav a[aria-current="page"]{background:var(--brand2);color:var(--brand)}
+nav a:focus-visible,button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:64ch}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+label{font-weight:500;font-size:14px;color:var(--mute)}
+select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:340px;resize:vertical;line-height:1.55}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:10px;cursor:pointer}
+button.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.pri{color:#06201d}}
+button.sm{padding:5px 11px;font-size:14px}
+button:hover{filter:brightness(.96)}
+.sw{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-left:auto}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ring{--v:0;--c:var(--brand);display:grid;place-items:center;text-align:center;padding:10px}
+.ring i{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--v)*1%),var(--line) 0);display:grid;place-items:center;font-style:normal;position:relative}
+.ring i::after{content:"";position:absolute;inset:10px;background:var(--card);border-radius:50%}
+.ring b{position:relative;z-index:1;font-size:22px}
+.ring span{font-size:13px;color:var(--mute);margin-top:6px}
+.note{font-size:13px;color:var(--mute)}
+.pd{background:var(--majbg);color:var(--maj);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.iss{border:1px solid var(--line);border-left-width:5px;border-radius:10px;padding:10px 12px;margin-top:10px}
+.iss.s0{border-left-color:var(--crit)}.iss.s1{border-left-color:var(--maj)}.iss.s2{border-left-color:var(--min)}.iss.s3{border-left-color:var(--inf)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+.t0{background:var(--critbg);color:var(--crit)}.t1{background:var(--majbg);color:var(--maj)}.t2{background:var(--minbg);color:var(--min)}.t3{background:var(--infbg);color:var(--inf)}
+.iss h4{margin:6px 0 2px;font-size:15px}
+.iss p{margin:2px 0;font-size:14px;color:var(--mute)}
+.frag{font-size:13px;background:var(--bg);border-radius:6px;padding:2px 7px;display:inline-block;margin:2px 0}
+.empty{color:var(--mute);text-align:center;padding:28px 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:110px}
+.bars div{flex:1;background:var(--brand);border-radius:5px 5px 0 0;min-height:3px;position:relative}
+.bars div span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--mute)}
+.hb{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}
+.hb u{display:block;height:10px;background:var(--brand);border-radius:5px;text-decoration:none}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.kpi .card b{font-size:26px;display:block}
+.hide{display:none}
+@media(prefers-reduced-motion:no-preference){.ring i{transition:background .5s}}
+nav{flex-wrap:wrap}
+[hidden]{display:none!important}
+.nv-wrap{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:calc(100vw - 32px)}
+.nvb{width:68px;height:68px;padding:0;border-radius:50%;background:var(--card);border:2px solid var(--brand);display:grid;place-items:center;box-shadow:0 8px 22px -10px var(--brand)}
+.nvb svg{display:block}
+@media(prefers-reduced-motion:no-preference){.nvb.wave svg{animation:wv 1s ease-in-out}@keyframes wv{20%{transform:rotate(-12deg)}50%{transform:rotate(10deg) translateY(-4px)}80%{transform:rotate(-6deg)}}}
+.nvh{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;box-shadow:0 8px 22px -14px #000}
+.nvp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;width:300px;max-width:100%;box-shadow:0 14px 34px -16px #000}
+.nvp b{display:block;margin-bottom:10px;font-size:15px;font-weight:500;line-height:1.4}
+.nva{display:flex;flex-direction:column;gap:6px}
+.nva button{text-align:left;font-weight:500;padding:8px 12px}
+@media(prefers-reduced-motion:no-preference){.nvp,.nvh{animation:nvin .25s ease-out}@keyframes nvin{from{opacity:0;transform:translateY(6px)}}}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center;padding:18px 0 28px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.big{font-size:clamp(28px,5vw,44px);line-height:1.1;letter-spacing:-.02em;margin-bottom:14px}
+.btn{display:inline-block;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;text-decoration:none}
+.btn:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.prev{pointer-events:none;box-shadow:0 18px 40px -24px var(--brand)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
+@media(max-width:860px){.trio{grid-template-columns:1fr}}
+.trio h3{margin:0 0 6px}.trio p{margin:0;color:var(--mute);font-size:15px}
+h2{font-size:22px;margin:8px 0 12px}
+.steps{list-style:none;counter-reset:s;padding:0;margin:0 0 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:860px){.steps{grid-template-columns:1fr 1fr}}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--brand2);color:var(--brand);display:grid;place-items:center;font-weight:700}
+.steps span{font-size:14px;color:var(--mute)}
+.rules{background:var(--brand2);border-color:transparent}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<div class="logo"><svg viewBox="0 0 44 22" aria-hidden="true"><path d="M1 12h10l4-9 6 17 5-11 3 3h14"/></svg>МедАудит</div>
+<nav aria-label="Разделы"><a href="#home">Главная</a><a href="#audit">Проверка</a><a href="#criteria">Критерии</a><a href="#history">История</a><a href="#analytics">Аналитика</a></nav>
+</div></header>
+<main>
+<section id="v-home">
+<div class="hero">
+<div>
+<h1 class="big">Документы приёма, в которых нечего исправлять после аудита</h1>
+<p class="lead">МедАудит проверяет заключения врачей до подписания и показывает, что не хватает, где противоречие и как исправить. Решение всегда за врачом.</p>
+<div class="row"><button class="pri" id="goDemo">Проверить пример</button><a class="btn" href="#criteria">Как мы оцениваем</a></div>
+</div>
+<div class="card prev" aria-hidden="true">
+<div class="scores"><div class="ring" style="--v:76;--c:var(--maj)"><i><b>76%</b></i><span>Качество оформления</span></div><div class="ring" style="--v:86;--c:var(--ok)"><i><b>86%</b></i><span>Клиническое соответствие</span></div></div>
+<div class="iss s1"><span class="tag t1">Существенное</span><h4>В диагнозе гипертензия, а в осмотре нет АД</h4><p>Проверьте, измерено ли давление на приёме.</p></div>
+<div class="iss s2"><span class="tag t2">Незначительное</span><h4>Не указана единица измерения</h4></div>
+</div>
+</div>
+<div class="trio">
+<div class="card"><h3>Врачу</h3><p>Подсказки по ходу работы, объяснение каждого замечания и свои показатели. Исправление вносится только по вашему клику.</p></div>
+<div class="card"><h3>Главному врачу</h3><p>Оценки по клинике, повторяющиеся ошибки и динамика. Готовая картина перед внешней проверкой.</p></div>
+<div class="card"><h3>Администратору и ИТ</h3><p>Отдельный сервис без привязки к конкретной МИС. Данные остаются в контуре клиники.</p></div>
+</div>
+<h2>Как проходит проверка</h2>
+<ol class="steps"><li><b>Вставьте текст</b><span>Только обезличенный. Персональные данные сервис находит и скрывает.</span></li><li><b>Получите две оценки</b><span>Оформление и клиническое соответствие считаются отдельно.</span></li><li><b>Примите или отклоните</b><span>У каждого замечания есть причина и источник.</span></li><li><b>Смотрите динамику</b><span>Результаты попадают в историю и аналитику.</span></li></ol>
+<div class="card rules"><h3 style="margin-top:0">Три правила сервиса</h3><p>ИИ не придумывает данные, которых нет в документе. Замечание не блокирует сохранение. Оценка относится к документу, а не к квалификации врача.</p></div>
+</section>
+<section id="v-criteria" class="hide">
+<h1>Критерии проверки</h1>
+<p class="lead">Что именно оценивает система для первичного приёма терапевта. Веса и пороги утверждаются экспертами клиники после пилота.</p>
+<div class="grid">
+<div class="card"><h3 style="margin-top:0">Оформление</h3><table><tr><th>Проверка</th><th>Вес</th></tr><tr><td>Жалобы</td><td>12</td></tr><tr><td>Анамнез заболевания</td><td>10</td></tr><tr><td>Анамнез жизни</td><td>8</td></tr><tr><td>Объективный осмотр</td><td>12</td></tr><tr><td>Диагноз</td><td>16</td></tr><tr><td>Рекомендации и назначения</td><td>12</td></tr><tr><td>Нестандартные сокращения, единицы, дата</td><td>3–4 за случай</td></tr></table></div>
+<div class="card"><h3 style="margin-top:0">Клиническое соответствие</h3><table><tr><th>Проверка</th><th>Уровень</th></tr><tr><td>Противоречия между разделами</td><td>Критическое</td></tr><tr><td>Симптом без обследования (например, боль в груди без ЭКГ)</td><td>Критическое</td></tr><tr><td>Диагноз без подтверждающих данных осмотра</td><td>Существенное</td></tr><tr><td>Назначение без обоснования</td><td>Существенное</td></tr><tr><td>Мало объективных данных</td><td>Подсказка</td></tr></table><p class="note">Если данных недостаточно, оценка не считается, а показывается статус «недостаточно данных».</p></div>
+</div>
+</section>
+<section id="v-audit" class="hide">
+<h1>Проверка медицинского заключения</h1>
+<p class="lead">Вставьте текст без персональных данных. Система покажет две независимые оценки и подскажет, что исправить. Решение остаётся за врачом.</p>
+<div class="grid">
+<div class="card">
+<div class="row" style="margin-bottom:10px">
+<div style="flex:1;min-width:200px"><label for="spec">Специальность врача</label>
+<select id="spec"><option value="ter">Терапевт</option><option value="den">Стоматолог</option><option value="ent">Оториноларинголог (ЛОР)</option><option value="oph">Офтальмолог (окулист)</option><option value="card">Кардиолог</option><option value="neu">Невролог</option><option value="endo">Эндокринолог</option><option value="gas">Гастроэнтеролог</option><option value="derm">Дерматолог</option><option value="gyn">Гинеколог</option><option value="uro">Уролог</option><option value="ped">Педиатр</option><option value="ort">Травматолог-ортопед</option><option value="sur">Хирург</option><option value="psy">Психотерапевт</option></select></div>
+<div style="flex:1;min-width:200px"><label for="type">Тип документа</label>
+<select id="type"><option value="p">Заключение после первичного приёма</option><option value="r">Заключение после повторного приёма</option><option value="c">Консультативное заключение</option><option value="v">Выписка из медицинской документации</option></select></div>
+</div>
+<p class="note" id="specnote" style="margin:0 0 10px">Для терапевта работает полный набор проверок.</p>
+<div class="row" style="display:none">
+</div>
+<label for="doc">Текст документа</label>
+<textarea id="doc" placeholder="Жалобы: …&#10;Анамнез заболевания: …"></textarea>
+<div class="row" style="margin-top:10px">
+<button class="pri" id="run">Проверить и сохранить</button>
+<button id="demo">Вставить пример</button>
+<button id="mask">Скрыть персональные данные</button>
+<label class="sw"><input type="checkbox" id="live"> Подсказки при наборе</label>
+</div>
+</div>
+<div>
+<div class="card" id="res"><div class="empty">Нажмите «Вставить пример», затем «Проверить и сохранить».</div></div>
+</div>
+</div>
+</section>
+<section id="v-history" class="hide">
+<h1>История проверок</h1>
+<p class="lead">Результаты хранятся только в вашем браузере.</p>
+<div class="card" id="hist"></div>
+</section>
+<section id="v-analytics" class="hide">
+<h1>Аналитика качества</h1>
+<p class="lead">Сводка для главного врача: динамика оценок и повторяющиеся замечания.</p>
+<div id="an"></div>
+</section>
+<p class="note" style="margin-top:24px">Демо-версия MVP: проверки выполняются по правилам в браузере. Оценка относится к документу, а не к квалификации врача и не заменяет клинического решения.</p>
+</main>
+<div class="nv-wrap"><div id="nvh" class="nvh" hidden>Привет! Я Пилюля. Подсказать, куда пойти?</div>
+<div id="nv" class="nvp" role="dialog" aria-label="Помощник по сайту" hidden><b id="nvt"></b><div id="nva" class="nva"></div></div>
+<button id="nvb" class="nvb" aria-expanded="false" aria-label="Помощник Пилюля"><svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><g transform="rotate(-14 32 32)"><path d="M18 26V20a14 14 0 0 1 28 0v6z" style="fill:var(--brand)"/><path d="M18 26h28v18a14 14 0 0 1-28 0z" fill="#fff"/><rect x="18" y="6" width="28" height="52" rx="14" fill="none" style="stroke:var(--brand)" stroke-width="2.5"/><path d="M30 11h4v3h3v4h-3v3h-4v-3h-3v-4h3z" fill="#fff"/><circle cx="27" cy="37" r="2.3" fill="#14302e"/><circle cx="37" cy="37" r="2.3" fill="#14302e"/><circle cx="23.5" cy="42" r="2.6" fill="#ff9fa0" opacity=".75"/><circle cx="40.5" cy="42" r="2.6" fill="#ff9fa0" opacity=".75"/><path d="M28.5 42.5q3.5 4 7 0" fill="none" stroke="#14302e" stroke-width="2" stroke-linecap="round"/></g></svg></button></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SEV=["Критическое","Существенное","Незначительное","Подсказка"];
+const SECT=[["compl",/жалоб/i,"Жалобы",12],["hist",/анамнез заболевания|история заболевания/i,"Анамнез заболевания",10],["life",/анамнез жизни/i,"Анамнез жизни",8],["exam",/объективн|осмотр|status|статус/i,"Объективный осмотр",12],["diag",/диагноз/i,"Диагноз",16],["reason",/причина обращения|цель консультации|направлен/i,"Цель консультации",10],["treat",/проведённое лечение|проведенное лечение/i,"Проведённое лечение",10],["res",/результаты обследовани|данные обследовани/i,"Результаты обследований",10],["plan",/рекомендац|назначен|лечение/i,"Рекомендации и назначения",12]];
+const REQ={p:["compl","hist","life","exam","diag","plan"],r:["compl","hist","exam","diag","plan"],c:["reason","hist","exam","diag","plan"],v:["diag","hist","res","treat","plan"]};
+const ABBR=[[/(?<![а-яё])б-ная(?![а-яё])/gi,"пациентка"],[/(?<![а-яё])б-н(ой|ого)(?![а-яё])/gi,"пациент"],[/(?<![а-яё])ж-бы(?![а-яё])/gi,"жалобы"],[/(?<![а-яё])удовл\./gi,"удовлетворительное"],[/(?<![а-яё])н\/з(?![а-яё])/gi,"не значимо"],[/(?<![а-яё])сост\./gi,"состояние"]];
+const SAMPLE=`Дата приёма: 25.11.2026
+Пациент: Иванов Иван Иванович, тел. +7 912 345-67-89
+
+Жалобы: ж-бы на головную боль, головокружение, повышение АД до 170/100.
+Анамнез заболевания: около 3 лет наблюдается по поводу повышения давления, терапию принимает нерегулярно.
+Объективно: состояние удовл. Кожные покровы чистые. Тоны сердца ритмичные. Пульс 78 в минуту.
+Диагноз: Артериальная гипертензия.
+Рекомендации: амлодипин 5 мг 1 р/д, контроль АД дома.`;
+const D="Дата приёма: 26.11.2026\n";
+const SAMPLES={
+ter:SAMPLE,
+den:D+`Жалобы: ж-бы на боль в 36 зубе от холодного, длится 1–2 минуты.
+Анамнез заболевания: боль около недели, зуб ранее лечен по поводу кариеса.
+Объективно: слизистая бледно-розовая. На жевательной поверхности 36 глубокая кариозная полость, зондирование болезненно, перкуссия отрицательная.
+Диагноз: Глубокий кариес 36.
+Рекомендации: лечение под анестезией, светоотверждаемая пломба, гигиена полости рта.`,
+ent:D+`Жалобы: ж-бы на заложенность носа, слизистые выделения, боль в горле 3 дня, температура 37,4.
+Анамнез заболевания: заболел после переохлаждения.
+Анамнез жизни: хронических заболеваний нет, аллергию отрицает.
+Объективно: слизистая носа гиперемирована, отёчна, глотка гиперемирована, миндалины не увеличены.
+Диагноз: Острый ринофарингит.
+Рекомендации: промывание носа солевым раствором, обильное питьё, наблюдение.`,
+oph:`Жалобы: ж-бы на снижение зрения вдаль, быстрое утомление глаз при работе за компьютером.
+Анамнез заболевания: ухудшение около года.
+Анамнез жизни: хронические заболевания отрицает, очки не носит.
+Объективно: острота зрения без коррекции OD 0,6, OS 0,5. Передний отрезок без патологии. ДЗН бледно-розовый, границы чёткие. Внутриглазное давление 18 мм рт. ст.
+Диагноз: Миопия слабой степени обоих глаз.
+Рекомендации: подбор очковой коррекции, режим зрительной нагрузки, контроль через 6 месяцев.`,
+card:D+`Жалобы: ж-бы на давящую боль за грудиной при ходьбе, проходит в покое через 5 минут.
+Анамнез заболевания: около месяца, ранее не обследовался.
+Анамнез жизни: курит 20 лет, у отца инфаркт в 55 лет.
+Объективно: состояние удовл. АД 150/90. ЧСС 82. Тоны сердца приглушены.
+Диагноз: Стенокардия напряжения, предварительно.
+Рекомендации: ацетилсалициловая кислота, аторвастатин, ЭКГ и нагрузочная проба.`,
+neu:D+`Жалобы: ж-бы на головную боль в височных областях, тошноту, светобоязнь, приступы 2 раза в месяц.
+Анамнез заболевания: приступы около 2 лет, провоцируются недосыпанием.
+Анамнез жизни: у матери мигрень.
+Объективно: сознание ясное, черепные нервы без патологии, сухожильные рефлексы симметричные, в позе Ромберга устойчив.
+Диагноз: Мигрень без ауры.
+Рекомендации: дневник головной боли, режим сна, повторный приём через месяц.`,
+endo:D+`Жалобы: ж-бы на жажду, учащённое мочеиспускание, слабость, снижение веса на 4 кг за 2 месяца.
+Анамнез заболевания: симптомы 2 месяца, глюкозу не измеряла.
+Анамнез жизни: сахарный диабет у матери.
+Объективно: состояние удовл. Рост 168 см, вес 62 кг. Кожа сухая. Глюкоза капиллярной крови 13,2 ммоль/л.
+Диагноз: Подозрение на сахарный диабет.
+Рекомендации: глюкоза венозной крови, гликированный гемоглобин, повторный приём с результатами.`,
+gas:`Жалобы: ж-бы на изжогу и боль в эпигастрии после еды, кислую отрыжку.
+Анамнез заболевания: 3 месяца, связь с погрешностями питания.
+Анамнез жизни: хронические заболевания отрицает, курит.
+Объективно: язык обложен белым налётом, живот мягкий, болезненный в эпигастрии, симптомы раздражения брюшины отрицательные.
+Диагноз: Гастроэзофагеальная рефлюксная болезнь.
+Рекомендации: диета, ингибитор протонной помпы, ФГДС.`,
+derm:D+`Жалобы: ж-бы на зудящие высыпания на сгибах локтей и коленей, сухость кожи.
+Анамнез заболевания: обострения весной и осенью с детства.
+Анамнез жизни: аллергический ринит, у отца атопический дерматит.
+Объективно: процесс симметричный, лихенификация, расчёсы, гиперемия, сухость. Площадь поражения около 5% поверхности тела.
+Диагноз: Атопический дерматит, обострение.
+Рекомендации: увлажняющие средства дважды в день, топический глюкокортикоид коротким курсом, исключить провоцирующие факторы.`,
+gyn:D+`Жалобы: б-ная жалуется на задержку менструации более двух недель, тянущую боль внизу живота, утреннюю тошноту.
+Анамнез заболевания: последняя менструация 12.10.2026, домашний тест на беременность положительный.
+Анамнез жизни: менструации с 13 лет, цикл 28 дней, регулярный. Беременностей 1, роды 1 (2021 год). Хронические заболевания отрицает.
+Объективно: состояние удовл. АД 110/70. Живот мягкий. В зеркалах шейка матки цилиндрическая, выделения слизистые. Матка увеличена до 6 недель.
+Диагноз: Беременность малого срока, 6–7 недель.
+Рекомендации: УЗИ органов малого таза, постановка на учёт, повторный приём через неделю.`,
+uro:D+`Жалобы: ж-бы на учащённое ночное мочеиспускание, вялую струю мочи.
+Анамнез заболевания: около года, постепенно нарастают.
+Анамнез жизни: хронические заболевания отрицает, операций не было.
+Объективно: живот мягкий, безболезненный. При пальцевом ректальном исследовании простата увеличена, эластичная, безболезненная.
+Диагноз: Доброкачественная гиперплазия предстательной железы.
+Рекомендации: ПСА, УЗИ простаты с определением остаточной мочи, повторный приём с результатами.`,
+ped:D+`Жалобы: мама ребёнка 4 лет сообщает о кашле и повышении температуры до 38 градусов в течение 2 дней.
+Анамнез заболевания: заболел 2 дня назад, в детском саду были контакты с больными.
+Анамнез жизни: развивается по возрасту, вакцинирован по календарю, аллергии нет.
+Объективно: состояние средней тяжести. ЧД 26 в минуту, ЧСС 110. В лёгких дыхание везикулярное, хрипов нет. Зев гиперемирован.
+Диагноз: ОРВИ.
+Рекомендации: обильное питьё, жаропонижающее по возрасту, наблюдение педиатра.`,
+ort:`Жалобы: ж-бы на боль и отёк в правом голеностопном суставе после подворачивания стопы вчера.
+Анамнез заболевания: травма при беге, прикладывала холод.
+Анамнез жизни: хронические заболевания отрицает.
+Объективно: отёк и болезненность по наружной поверхности сустава, движения ограничены болью, нестабильности нет.
+Диагноз: Растяжение связок правого голеностопного сустава.
+Рекомендации: рентген голеностопного сустава, фиксирующий бандаж, ограничение нагрузки.`,
+sur:D+`Жалобы: ж-бы на болезненное выпячивание в правой паховой области, усиливается при кашле.
+Анамнез заболевания: образование появилось 2 месяца назад.
+Анамнез жизни: работа связана с подъёмом тяжестей.
+Объективно: в правой паховой области выпячивание 3 см, вправляется, при кашле нарастает, признаков ущемления нет.
+Диагноз: Паховая грыжа справа.
+Рекомендации: УЗИ, консультация по плановому хирургическому лечению, ограничить подъём тяжестей.`,
+psy:D+`Жалобы: ж-бы на тревогу, нарушение сна, трудности с концентрацией внимания в течение 3 месяцев.
+Анамнез заболевания: связывает с рабочей перегрузкой.
+Анамнез жизни: психические расстройства у родственников отрицает.
+Объективно: контакт продуктивный, ориентирована верно, речь в обычном темпе, мышление последовательное, эмоциональный фон тревожный, суицидальных мыслей не высказывает.
+Диагноз: Тревожное расстройство, предварительно.
+Рекомендации: психотерапия, гигиена сна, повторный приём через 2 недели.`};
+const DATA={
+ter:{d:"головная боль реже, АД 140/85 по дневнику.",e:"состояние удовл. АД 138/84. Пульс 76 в минуту. Тоны сердца ритмичные.",q:"оценка риска и подбор терапии при артериальной гипертензии",r:"общий анализ крови, глюкоза и холестерин без выраженных отклонений (значения приложены); ЭКГ: ритм синусовый.",t:"подобрана антигипертензивная терапия, АД снижено. Состояние при выписке удовл."},
+den:{d:"боли нет, холодное не беспокоит.",e:"на 36 зубе пломба, краевое прилегание плотное, перкуссия безболезненная, слизистая без изменений.",q:"оценка состояния 36 зуба и необходимости эндодонтического лечения",r:"прицельная рентгенограмма 36: периапикальных изменений нет.",t:"проведено лечение кариеса 36 под анестезией, наложена световая пломба. Состояние при выписке удовл."},
+ent:{d:"заложенность носа уменьшилась, температура нормальная, сохраняется першение в горле.",e:"слизистая носа розовая, отёк уменьшен, глотка слабо гиперемирована.",q:"оценка частых эпизодов ринофарингита и необходимости дообследования",r:"риноскопия: слизистая отёчна, гиперемирована; общий анализ крови без выраженных изменений.",t:"проведены промывание носа и местная терапия. Состояние при выписке удовл."},
+oph:{d:"в очках видит комфортно, жалоб нет.",e:"острота зрения с коррекцией OD 1,0, OS 1,0. Передний отрезок без патологии.",q:"подбор очковой коррекции и оценка прогрессирования миопии",r:"острота зрения без коррекции OD 0,6, OS 0,5; внутриглазное давление 18 мм рт. ст.",t:"подобрана очковая коррекция. Состояние при выписке удовл."},
+card:{d:"приступы давящей боли реже, нагрузку переносит лучше.",e:"состояние удовл. АД 135/85. ЧСС 70. Тоны сердца ясные.",q:"оценка риска ИБС и подбор терапии при стенокардии напряжения",r:"ЭКГ: ритм синусовый, признаков острой ишемии нет; в липидном профиле повышен холестерин ЛПНП.",t:"подобрана антиангинальная и статиновая терапия. Состояние при выписке удовл."},
+neu:{d:"за месяц один приступ, интенсивность ниже.",e:"сознание ясное, черепные нервы без патологии, рефлексы симметричные.",q:"уточнение типа головной боли и профилактика приступов",r:"МРТ головного мозга: очаговых изменений не выявлено.",t:"скорректирован режим, подобрана терапия приступа. Состояние при выписке удовл."},
+endo:{d:"жажда и частое мочеиспускание уменьшились, слабость меньше.",e:"состояние удовл. Вес 61 кг. Глюкоза капиллярной крови 7,8 ммоль/л.",q:"уточнение диагноза и выбор терапии при гипергликемии",r:"гликированный гемоглобин и глюкоза венозной крови повышены (значения в приложении).",t:"назначены диета и сахароснижающая терапия, обучена самоконтролю глюкозы. Состояние при выписке удовл."},
+gas:{d:"изжога реже, боль в эпигастрии не беспокоит.",e:"язык слабо обложен, живот мягкий, безболезненный.",q:"оценка эффективности терапии и необходимости ФГДС",r:"ФГДС: гиперемия слизистой нижней трети пищевода, эрозий нет.",t:"проведены терапия ингибитором протонной помпы и диета. Состояние при выписке удовл."},
+derm:{d:"зуд уменьшился, новых высыпаний нет.",e:"процесс стихает, гиперемия слабая, сухость сохраняется, площадь поражения около 2% поверхности тела.",q:"уточнение степени тяжести атопического дерматита",r:"общий анализ крови: повышено число эозинофилов, остальное без особенностей.",t:"проведены местная терапия и уход за кожей. Состояние при выписке удовл."},
+gyn:{d:"утренняя тошнота сохраняется, тянущие боли не беспокоят.",e:"состояние удовл. АД 112/70. Живот мягкий, безболезненный. Матка соответствует 8 неделям.",q:"ведение беременности малого срока",r:"УЗИ: маточная беременность, эмбрион визуализируется, сердцебиение определяется.",t:"проведено обследование, пациентка взята на учёт по беременности. Состояние при выписке удовл."},
+uro:{d:"ночных мочеиспусканий меньше, струя сильнее.",e:"живот мягкий, безболезненный. Простата умеренно увеличена, эластичная.",q:"оценка показаний к терапии при гиперплазии простаты",r:"ПСА в пределах возрастной нормы; УЗИ: объём простаты увеличен, остаточной мочи немного.",t:"назначена медикаментозная терапия, даны рекомендации по режиму. Состояние при выписке удовл."},
+ped:{d:"кашель уменьшился, температура нормальная 2 дня (со слов мамы).",e:"состояние удовлетворительное, ЧД 22 в минуту, дыхание везикулярное, зев слабо гиперемирован.",q:"оценка частых ОРВИ у ребёнка и необходимости обследования",r:"общий анализ крови: без выраженных отклонений.",t:"проведено симптоматическое лечение, наблюдение педиатра. Состояние при выписке удовл."},
+ort:{d:"боль при ходьбе меньше, отёк уменьшился.",e:"отёк умеренный, болезненность при пальпации меньше, объём движений почти полный.",q:"оценка тяжести травмы связок голеностопного сустава",r:"рентген голеностопного сустава: костно-травматических изменений нет.",t:"наложен фиксирующий бандаж, проведена противоотёчная терапия. Состояние при выписке удовл."},
+sur:{d:"болезненность меньше, выпячивание сохраняется.",e:"в правой паховой области выпячивание 3 см, вправляется, признаков ущемления нет.",q:"определение показаний и сроков планового лечения паховой грыжи",r:"УЗИ: паховая грыжа справа, содержимое вправимо.",t:"проведено дообследование, определены показания к плановой операции. Состояние при выписке удовл."},
+psy:{d:"тревога меньше, сон лучше, концентрация внимания улучшилась.",e:"контакт продуктивный, ориентирована верно, эмоциональный фон ровнее, суицидальных мыслей не высказывает.",q:"оценка выраженности тревожного расстройства и выбор тактики",r:"по шкале тревоги выраженность умеренная (протокол приложен).",t:"проведены сеансы психотерапии, даны рекомендации по гигиене сна. Состояние при выписке удовл."}};
+function sampleFor(s,ty){const b=SAMPLES[s]||SAMPLE,x=DATA[s]||DATA.ter,p=parse(b),g=k=>(p[k]||"").trim();if(ty==="p")return b;
+if(ty==="r")return D+`Жалобы: ${x.d[0].toUpperCase()+x.d.slice(1)}\nАнамнез заболевания: повторный приём после назначенного лечения, терапию принимает регулярно, отмечает улучшение.\nОбъективно: ${x.e}\nДиагноз: ${g("diag")}\nРекомендации: продолжить назначенное лечение, плановый контроль.`;
+if(ty==="c")return D+`Цель консультации: ${x.q}.\nАнамнез заболевания: ${g("hist")}\nОбъективно: ${g("exam")}\nДиагноз: ${g("diag")}\nРекомендации: ${g("plan")}`;
+return "Дата выписки: 26.11.2026\n"+`Диагноз: ${g("diag")}\nАнамнез заболевания: ${g("hist")}\nРезультаты обследований: ${x.r}\nПроведённое лечение: ${x.t}\nРекомендации: ${g("plan")}`}
+let dismissed=new Set(),last=null;
+function parse(t){const o={},lines=t.split("\n");let cur=null;
+for(const ln of lines){const m=ln.match(/^\s*([A-Za-zА-Яа-яё ]{3,32}?)\s*:\s*(.*)$/);
+if(m){const k=SECT.find(s=>s[1].test(m[1]));if(k){cur=k[0];o[cur]=(o[cur]||"")+m[2]+" ";continue}cur=null}
+else if(cur)o[cur]+=ln+" "}return o}
+function check(t){const spec=($("#spec")||{}).value||"ter",ty=($("#type")||{}).value||"p",sec=parse(t),I=[],has=k=>sec[k]&&sec[k].trim().length>2;
+const add=(axis,sev,title,frag,why,src,fix)=>I.push({axis,sev,title,frag,why,src,fix});
+let fmt=100,clin=100,pen=[0,0,0,0];
+for(const s of SECT)if(REQ[ty].includes(s[0])&&!has(s[0])){const crit=s[0]==="diag";add("fmt",crit?0:1,"Нет раздела «"+s[2]+"»","","Для первичного приёма раздел обязателен по шаблону клиники.","Шаблон протокола приёма (локальный регламент клиники)");fmt-=s[3]}
+for(const[re,to]of ABBR){const m=t.match(re);if(m){add("fmt",2,"Нестандартное сокращение","«"+m[0]+"»","Сокращения лучше заменять полными словами.","Локальные правила оформления",{from:m[0],to});fmt-=3}}
+const ad=t.match(/АД\s*:?\s*(\d{2,3}\/\d{2,3})(?!\s*мм)/);
+if(ad){add("fmt",2,"Не указана единица измерения","«"+ad[0]+"»","Давление записывают с единицей: мм рт. ст.","Правила оформления медицинских записей",{from:ad[0],to:ad[0]+" мм рт. ст."});fmt-=3}
+if(!/\b\d{2}\.\d{2}\.\d{4}\b/.test(t)){add("fmt",2,"Не указана дата приёма","","Укажите дату в формате ДД.ММ.ГГГГ.","Шаблон протокола приёма");fmt-=4}
+let app=0;
+if(spec==="ter"&&has("diag")&&has("compl")){app=1;const d=sec.diag.toLowerCase(),c=(sec.compl+" "+(sec.hist||"")).toLowerCase(),e=(sec.exam||"").toLowerCase(),p=(sec.plan||"").toLowerCase();
+if(/гипертенз|гипертони|\bi10\b/.test(d)&&!/ад(?![а-яё])|давлени/.test(e)){add("clin",1,"В диагнозе гипертензия, а в осмотре нет АД","«"+sec.diag.trim()+"»","Проверьте, измерено ли давление на приёме и внесено ли значение в осмотр.","Клинические рекомендации МЗ РФ по АГ (версию и применимость проверить)");clin-=14}
+if(/боль в груди|загрудин/.test(c)&&!/экг/.test(e+p)){add("clin",0,"Боль в груди без упоминания ЭКГ","","Возможно несоответствие: проверьте, нужна ли ЭКГ и отражено ли это в документе.","Клинические рекомендации МЗ РФ (версию и применимость проверить)");clin-=25}
+if(/жалоб(ы)? не предъявляет|жалоб нет/.test(c)&&/боль|кашель|одышк|головокруж/.test(c.replace(/жалоб(ы)? не предъявляет|жалоб нет/,""))){add("clin",0,"Противоречие в жалобах","","Указано отсутствие жалоб, но далее перечислены симптомы. Проверьте формулировки.","Внутренняя согласованность документа");clin-=25}
+if(/орви|острая респираторная/.test(d)&&/антибиотик|амоксициллин|азитромицин|цефтриаксон/.test(p)){add("clin",1,"Антибиотик при ОРВИ: проверьте обоснование","","Возможно несоответствие рекомендациям: в документе стоит указать показания к антибиотику.","Клинические рекомендации МЗ РФ по ОРВИ (версию проверить)");clin-=14}
+if(/гипертенз|гипертони/.test(d)&&!/амлодипин|лизиноприл|периндоприл|лозартан|валсартан|бисопролол|индапамид|эналаприл|препарат|терапи/.test(p)){add("clin",2,"К диагнозу не видно назначений","","Проверьте, указана ли терапия или причина её отсутствия.","Внутренняя согласованность документа");clin-=6}}
+if(spec==="ter"&&has("exam")&&!/пульс|чсс|аускульт|тоны|температур|рост|вес|(?<![а-яё])ад(?![а-яё])/i.test(sec.exam)){add("clin",3,"В осмотре мало объективных данных","","Добавьте измеренные показатели, если они были получены.","Шаблон протокола приёма");clin-=4}
+const pd=[...t.matchAll(/(\+7|8)[\s\-(]*\d{3}[\s\-)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}|\b\d{3}-\d{3}-\d{3}\s?\d{2}\b|[А-ЯЁ][а-яё]+\s+[А-ЯЁ][а-яё]+\s+[А-ЯЁ][а-яё]+(вич|вна|ична|ьич)(?![а-яё])/g)].map(m=>m[0]);
+fmt=Math.max(0,fmt);clin=Math.max(0,clin);
+return{fmt,clin:app?clin:null,I,pd,sec}}
+function ring(v,l){const na=v===null;return`<div class="ring" style="--v:${na?0:v};--c:${v>=85?"var(--ok)":v>=60?"var(--maj)":"var(--crit)"}"><i><b>${na?"—":v+"%"}</b></i><span>${l}${na?"<br>недостаточно данных":""}</span></div>`}
+function render(r){last=r;const I=r.I.filter(x=>!dismissed.has(x.title+x.frag)).sort((a,b)=>a.sev-b.sev);
+let h=r.pd.length?`<div class="pd" role="alert">Найдены возможные персональные данные (${r.pd.length}). Уберите их перед проверкой кнопкой «Скрыть персональные данные».</div>`:"";
+h+=`<div class="scores">${ring(r.fmt,"Качество оформления")}${ring(r.clin,"Клиническое соответствие")}</div><p class="note">Оценки не объединяются: это два разных вопроса.</p>`;
+h+=I.length?I.map((x,i)=>`<div class="iss s${x.sev}"><span class="tag t${x.sev}">${SEV[x.sev]}</span> <span class="note">${x.axis==="fmt"?"оформление":"клиника"}</span><h4>${esc(x.title)}</h4>${x.frag?`<span class="frag">${esc(x.frag)}</span>`:""}<p>${esc(x.why)}</p><p>Источник: ${esc(x.src)}</p><div class="row" style="margin-top:6px">${x.fix?`<button class="sm pri" data-a="${i}">Принять: «${esc(x.fix.to)}»</button>`:""}<button class="sm" data-d="${i}">Отклонить</button></div></div>`).join(""):`<div class="empty">Замечаний нет. Документ соответствует заданным критериям.</div>`;
+$("#res").innerHTML=h;
+$("#res").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const x=I[b.dataset.a];$("#doc").value=$("#doc").value.replace(x.fix.from,x.fix.to);render(check($("#doc").value))});
+$("#res").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const x=I[b.dataset.d];dismissed.add(x.title+x.frag);render(last)})}
+function store(r){try{const h=JSON.parse(localStorage.getItem("ma_h")||"[]");h.unshift({t:Date.now(),f:r.fmt,c:r.clin,n:r.I.length,k:r.I.map(x=>x.title)});localStorage.setItem("ma_h",JSON.stringify(h.slice(0,100)))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem("ma_h")||"[]")}catch(e){return[]}}
+function histView(){const h=load();$("#hist").innerHTML=h.length?`<table><tr><th>Дата</th><th>Оформление</th><th>Клиника</th><th>Замечаний</th></tr>${h.map(x=>`<tr><td>${new Date(x.t).toLocaleString("ru-RU")}</td><td>${x.f}%</td><td>${x.c===null?"нет данных":x.c+"%"}</td><td>${x.n}</td></tr>`).join("")}</table><div class="row" style="margin-top:12px"><button id="clr">Очистить историю</button></div>`:`<div class="empty">Проверок пока нет. Запустите первую на вкладке «Проверка».</div>`;
+const c=$("#clr");if(c)c.onclick=()=>{try{localStorage.removeItem("ma_h")}catch(e){}histView()}}
+function anView(){const h=load();if(!h.length){$("#an").innerHTML=`<div class="card empty">Нет данных. Выполните хотя бы одну проверку.</div>`;return}
+const avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):0,cl=h.filter(x=>x.c!==null).map(x=>x.c);
+const cnt={};h.forEach(x=>x.k.forEach(k=>cnt[k]=(cnt[k]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=top.length?top[0][1]:1;
+const last10=h.slice(0,10).reverse();
+$("#an").innerHTML=`<div class="kpi"><div class="card"><b>${h.length}</b><span class="note">проверок</span></div><div class="card"><b>${avg(h.map(x=>x.f))}%</b><span class="note">среднее оформление</span></div><div class="card"><b>${cl.length?avg(cl)+"%":"—"}</b><span class="note">среднее клиническое</span></div></div>
+<div class="grid"><div class="card"><h3 style="margin-top:0">Оформление по последним проверкам</h3><div class="bars" style="padding-top:20px">${last10.map(x=>`<div style="height:${Math.max(3,x.f)}%"><span>${x.f}</span></div>`).join("")}</div></div>
+<div class="card"><h3 style="margin-top:0">Частые замечания</h3>${top.length?top.map(([k,v])=>`<div class="hb"><span style="flex:1">${esc(k)}</span><u style="width:${Math.round(v/mx*90)}px"></u><b>${v}</b></div>`).join(""):`<div class="empty">Замечаний не было.</div>`}</div></div>`}
+function route(){const v=(location.hash||"#home").slice(1);const k=["home","audit","criteria","history","analytics"].includes(v)?v:"home";
+["home","audit","criteria","history","analytics"].forEach(n=>{$("#v-"+n).classList.toggle("hide",n!==k)});
+document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+k)||a.removeAttribute("aria-current"));
+document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+k)a.setAttribute("aria-current","page")});
+if(k==="history")histView();if(k==="analytics")anView()}
+$("#demo").onclick=()=>{$("#doc").value=sampleFor($("#spec").value,$("#type").value);window._ls=$("#doc").value;dismissed.clear();$("#res").innerHTML='<div class="empty">Пример вставлен. Нажмите «Проверить и сохранить».</div>'};
+$("#run").onclick=()=>{const t=$("#doc").value.trim();if(!t){$("#res").innerHTML='<div class="empty">Текст пустой. Вставьте документ или нажмите «Вставить пример».</div>';return}dismissed.clear();const r=check(t);render(r);store(r)};
+$("#mask").onclick=()=>{const r=check($("#doc").value);let t=$("#doc").value;r.pd.forEach(p=>{t=t.split(p).join("[ПДн]")});$("#doc").value=t;if(t.trim())render(check(t))};
+let tm;$("#doc").addEventListener("input",()=>{if(!$("#live").checked)return;clearTimeout(tm);tm=setTimeout(()=>{const t=$("#doc").value.trim();if(t)render(check(t))},700)});
+$("#goDemo").onclick=()=>{location.hash="#audit";$("#demo").click()};
+$("#spec").onchange=()=>{const s=$("#spec").value;$("#specnote").textContent=s==="ter"?"Для терапевта работает полный набор проверок.":"Для этой специальности применяется общий шаблон оформления. Клиническая оценка пока не считается: критерии должен утвердить врач-эксперт.";const t=$("#doc").value.trim();if(t&&last)render(check(t))};
+const nv=$("#nv"),nb=$("#nvb"),nt=$("#nvt"),na=$("#nva");
+const GO=[["Проверить заключение","#audit","Выберите специальность, вставьте текст и нажмите «Проверить и сохранить».","doc"],["Посмотреть пример","#audit","Пример с ошибками вставлен. Нажмите «Проверить и сохранить».","demo"],["Как считаются оценки","#criteria","Здесь веса разделов и уровни клинических проверок.",""],["Мои проверки","#history","Здесь все проверки, сохранённые в этом браузере.",""],["Сводка для главного врача","#analytics","Средние оценки и частые замечания.",""],["Убрать персональные данные","#audit","Вставьте текст и нажмите «Скрыть персональные данные».","doc"]];
+function menu(){nt.textContent="Я Пилюля. Куда вас проводить?";na.innerHTML=GO.map((g,i)=>`<button data-g="${i}">${g[0]}</button>`).join("")}
+na.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-back")){menu();return}const g=GO[b.dataset.g];location.hash=g[1];if(g[3]==="demo")$("#demo").click();if(g[3]==="doc")setTimeout(()=>$("#doc").focus(),60);nt.textContent=g[2];na.innerHTML='<button data-back>Другой вопрос</button>'};
+nb.onclick=()=>{const o=nv.hidden;nv.hidden=!o;$("#nvh").hidden=true;nb.setAttribute("aria-expanded",String(o));if(o)menu()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!nv.hidden){nv.hidden=true;nb.setAttribute("aria-expanded","false");nb.focus()}});
+setTimeout(()=>{try{if(sessionStorage.getItem("ma_n"))return;sessionStorage.setItem("ma_n","1")}catch(e){}if(nv.hidden){$("#nvh").hidden=false;nb.classList.add("wave");setTimeout(()=>{$("#nvh").hidden=true;nb.classList.remove("wave")},6000)}},4000);
+["#spec","#type"].forEach(s=>$(s).addEventListener("change",()=>{const v=$("#doc").value.trim();if(!v||v===(window._ls||"").trim()){const n=sampleFor($("#spec").value,$("#type").value);$("#doc").value=n;window._ls=n;dismissed.clear();last=null;$("#res").innerHTML='<div class="empty">Пример обновлён под выбранные специальность и тип документа. Нажмите «Проверить и сохранить».</div>'}}));
+window.addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>
